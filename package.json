@@ -1,0 +1,20 @@
+{
+  "name": "doors",
+  "version": "0.2.3",
+  "private": true,
+  "type": "module",
+  "description": "Doors - Landlord Dashboard",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js", "stripe-key": "node add-stripe-key.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "stripe": "^23.4.0"
+  }
+}

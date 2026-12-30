@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Doors</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet"><link href="/app.css" rel="stylesheet">
+</head><body>
+<header>
+ <div class="top">
+  <svg width="30" height="42" viewBox="0 0 30 42" aria-hidden="true"><path d="M2 41V3a2 2 0 0 1 2-2h22a2 2 0 0 1 2 2v38z" fill="#083f45"/><path d="M5 41V5l16 4v36z" fill="#ff6b4a"/><path d="M8 11l9 2v9l-9-1zM8 25l9 1v10l-9 1z" fill="#d94c2d"/><circle cx="18.500" cy="25" r="1.500" fill="#fff"/></svg>
+  <h1>Doors</h1>
+  <span id="status" role="status">Loading…</span><button class="link" id="out">Sign out</button>
+ </div>
+ <div id="sumbox"><div class="sum"><div><b id="got"></b><span id="gotl"></span></div><div><b id="lateN"></b><span>past due</span></div><div><b id="endN"></b><span>leases ending soon</span></div></div><div class="meter"><i id="bar"></i></div></div>
+</header>
+<div id="verify" hidden>Confirm your email so Doors can send rent emails. <button class="link" id="resend">Send the link again</button></div>
+
+
+<main id="land">
+ <div class="tools"><button class="btn go" id="add">Add tenant</button><button class="btn" id="props">Properties</button><button class="btn" id="auto">Rent emails</button><button class="btn" id="bank">Online payments</button><input id="q" type="search" placeholder="Search tenants" aria-label="Search tenants"><select id="fp" aria-label="Filter by property"></select><button class="btn" id="arch" aria-pressed="false"></button></div>
+ <div class="scroll"><table><thead><tr><th class="name"><button data-sort="name">Tenant (Last, First)</button></th><th>Phone</th><th>Email</th><th><button data-sort="prop">Property</button></th><th>Rent</th><th><button data-sort="start">Start date</button></th><th>Term length</th><th>Paid</th><th>Pays by</th><th>Bkgd checked</th><th>Intro call done</th><th>Contract signed</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden></div></div>
+ <button class="btn" id="sample" hidden>Load sample data</button>
+ <p class="small">Swipe the grid sideways for every column. Changes save as you go.</p>
+ 
+ <div class="bk"><h2 id="pt"></h2><select id="yr" aria-label="Year"></select><button class="btn" id="newyr"></button></div>
+ <div class="pnl"><div><b id="pR"></b>rent collected</div><div><b id="pL"></b>loan payments</div><div><b id="pF"></b>repairs</div><div><b id="pE"></b>taxes, insurance and other</div><div class="net"><b id="pN"></b><span id="pNl"></span></div></div>
+ <p class="small">January to December, cash in and out. Loan payments include principal, so your taxable profit will differ.</p>
+ <div class="bk"><h2>Loans</h2><button class="btn go" id="addL">Add loan</button></div>
+ <div class="scroll"><table id="loans"><thead><tr><th class="name">Property</th><th>Loan amount</th><th>Term length (years)</th><th>APR %</th><th>Type</th><th>Bank or PI name</th><th>Loan acct # (last 4)</th><th>Monthly pmt</th><th>Total paid this year</th><th>Actions</th></tr></thead><tbody id="lrows"></tbody><tfoot><tr><td class="name">Total</td><td colspan="6"></td><td id="lm"></td><td id="ly"></td><td></td></tr></tfoot></table></div>
+ <p class="small">Total paid fills in from the monthly payment. Type over it if you paid a different amount, or clear it to go back.</p>
+ <div class="bk"><h2 id="rt"></h2><button class="btn go" id="addR">Add repair</button></div>
+ <div class="scroll"><table id="reps"><thead><tr><th class="name">Property</th><th>Details of repair</th><th>Vendor</th><th>Amount paid</th><th>Date</th><th>Property total this year</th><th>Actions</th></tr></thead><tbody id="rrows"></tbody><tfoot><tr><td class="name">Total repairs cost</td><td colspan="2" class="small">All properties</td><td id="ra"></td><td colspan="3"></td></tr></tfoot></table></div>
+ <div class="bk"><h2 id="et"></h2><button class="btn go" id="addE">Add expense</button></div>
+ <div class="scroll"><table id="exps"><thead><tr><th class="name">Property</th><th>Category</th><th>Paid to</th><th>Amount</th><th>How often</th><th>Date</th><th>Total this year</th><th>Actions</th></tr></thead><tbody id="erows"></tbody><tfoot><tr><td class="name">Total expenses</td><td colspan="5" class="small">All properties</td><td id="ea"></td><td></td></tr></tfoot></table></div>
+ <p class="small">Monthly and quarterly costs add up as the year goes. Yearly costs count once their date arrives. Type over a total if the real amount was different.</p>
+ <div style="margin-top:20px"><button class="link" id="copy">Copy all grids</button></div>
+</main>
+<datalist id="terms"><option value="1"><option value="3"><option value="6"><option value="12"><option value="24"></datalist>
+<dialog id="dlg"></dialog><div id="toast" role="status" popover="manual" hidden></div>
+<script type="module" src="/app.js"></script></body></html>

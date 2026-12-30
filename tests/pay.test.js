@@ -157,3 +157,15 @@ test('payments turn on by themselves when Stripe finishes its review later', asy
   st.calls.length = 0; await ready(); assert.equal(st.calls.length, 0); // once on, Doors stops asking
   await off(); delete st.accounts[w.acct]; assert.equal(await ready(), false); // a Stripe error never blocks the page
 });
+test('deleting an account removes only that landlord, and not while a payment is processing', async () => {
+  const a = await world(), b = await world(), id = (await user(a.email)).id, del = (w, password) => post('/api/delete-account', { password }, w.cookie);
+  await post(a.link + '/pay', { expect: 100000 });
+  assert.equal((await del(a, 'wrong password')).status, 400); assert.ok(await user(a.email));
+  assert.match((await del(a, 'correct horse')).body.error, /still processing/); assert.ok(await user(a.email));
+  await finish(a, 'succeeded');
+  assert.equal((await post('/api/delete-account', { password: 'correct horse' })).status, 401);
+  assert.equal((await del(a, 'correct horse')).status, 200); assert.equal(await user(a.email), undefined);
+  for (const t of ['sessions', 'tenants', 'payments', 'rent_notices', 'tenant_pay', 'stripe_payments']) assert.equal((await db.query(`SELECT 1 FROM ${t} WHERE user_id=$1`, [id])).rows.length, 0, t);
+  assert.equal((await fetch(url + '/api/state', { headers: { cookie: a.cookie } })).status, 401); assert.notEqual((await post(a.link + '/state')).status, 200);
+  assert.ok(await user(b.email)); assert.ok((await b.view()).method);
+});

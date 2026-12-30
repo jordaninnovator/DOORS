@@ -39,7 +39,7 @@ Test details: choose the test bank Stripe offers, or card 4242 4242 4242 4242 (c
 ## Next steps, in order
 
 1. Try payments with a Stripe test key and fix anything that turns up.
-2. Put Doors online: hosting, database backups, domain, email, privacy policy and terms, account deletion.
+2. Put Doors online: hosting, database backups, domain, email, privacy policy and terms. (Account deletion is built.)
 3. The iPhone app with Apple subscriptions, $9.99 a month or $79 a year. Tenants use Doors free.
 4. Lease upload and tenant signing, then the payment choice.
 5. Before real rent: attorney review of the consent wording and card fee, and a trial on your own rentals.

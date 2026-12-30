@@ -115,7 +115,7 @@ function flat(){const m=new Map(),put=(t,k,d)=>m.set(JSON.stringify([t,k]),JSON.
 function diff(cur){const ops=[],op=(key,d)=>{const[t,k]=JSON.parse(key);ops.push({t,k,d})};for(const[k,v]of cur)if(base.get(k)!==v)op(k,JSON.parse(v));for(const k of base.keys())if(!cur.has(k))op(k,null);return ops}
 const status=(m,bad)=>{$('status').textContent=m;$('status').className=bad?'bad':''};
 const down=()=>{throw new Error(['localhost','127.0.0.1'].includes(location.hostname)?'Doors is not running. In Terminal, run npm start, then try again.':'Cannot reach Doors. Check your internet connection and try again.')};
-async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}).catch(down);if(r.status===401){location.href='/login';throw new Error('Please sign in.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong.'),{final:r.status<500&&r.status!==429});return j}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}).catch(down);if(r.status===401){location.href='/login';throw new Error('Please sign in.')}if(r.status===402){location.href='/subscribe';throw new Error('Start your free trial or subscription to keep using Doors.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong.'),{final:r.status<500&&r.status!==429});return j}
 function queue(ms=400){clearTimeout(wait);wait=setTimeout(push,ms)}
 async function push(){if(busy)return queue();const cur=flat(),ops=diff(cur);if(!ops.length){failed=false;return status('All changes saved')}
  busy=true;status('Saving…');

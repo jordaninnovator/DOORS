@@ -36,6 +36,10 @@ Test details: choose the test bank Stripe offers, or card 4242 4242 4242 4242 (c
 - Autopay on the 28th with the tenant's consent saved, and a way to turn it off. It stops by itself if the amount, bank or card changes, or the tenant is archived.
 - The credit card fee, limited by state. It stays off with a live key until `CREDIT_CARD_FEE_APPROVED=yes` is set.
 
+## What landlords pay
+
+Landlords choose $9.99 a month or $79 a year on `/subscribe`, with a card, after 45 free days. The money goes to the Doors Stripe account. Prices and the trial length are at the top of `lib/billing.js`. Doors creates the prices in Stripe by itself the first time, and checks subscriptions with Stripe on its own, so there is no extra webhook. If a subscription ends, records stay but rent emails and autopay stop, and tenants on autopay are told. The launch switches are in `.env.example`.
+
 ## Next steps, in order
 
 1. Try payments with a Stripe test key and fix anything that turns up.
@@ -53,7 +57,7 @@ In Stripe, add a webhook for events on **connected accounts**, pointed at `https
 ## How the code fits together
 
 - `server.js` starts the site and checks for due rent emails every 5 minutes.
-- `lib/app.js` has the routes, `lib/store.js` checks and saves records, `lib/rent.js` sends rent emails, `lib/pay.js` handles Stripe, `lib/auth.js` handles passwords and sessions, `lib/mail.js` sends email, and `lib/db.js` opens the database.
+- `lib/app.js` has the routes, `lib/store.js` checks and saves records, `lib/rent.js` sends rent emails, `lib/pay.js` handles rent payments, `lib/billing.js` handles landlord subscriptions, `lib/auth.js` handles passwords and sessions, `lib/mail.js` sends email, and `lib/db.js` opens the database.
 - `public/app.js` keeps the landlord's records in the browser and sends only what changed.
 - Database changes go in a new numbered file in `migrations/`.
 - Money is whole cents in the database. `month` is `year*12 + (0..11)`.

@@ -169,3 +169,11 @@ test('deleting an account removes only that landlord, and not while a payment is
   assert.equal((await fetch(url + '/api/state', { headers: { cookie: a.cookie } })).status, 401); assert.notEqual((await post(a.link + '/state')).status, 200);
   assert.ok(await user(b.email)); assert.ok((await b.view()).method);
 });
+test('autopay stays off with a live key until it is approved, and when the landlord is not subscribed', async () => {
+  const w = await world(), n = await pay.find(w.link.split('/').at(-1));
+  const live = makePay({ db, mail, appUrl: url, key: 'sk_live_x', options: st.options }), ok = makePay({ db, mail, appUrl: url, key: 'sk_live_x', autoOk: true, options: st.options }), lapsed = makePay({ db, mail, appUrl: url, key: 'sk_test_x', active: async () => false, options: st.options });
+  assert.equal((await live.view(n)).canAuto, false); assert.equal((await ok.view(n)).canAuto, true); assert.equal((await w.view()).canAuto, true);
+  for (const p of [live, lapsed]) await assert.rejects(p.autopay(n, { turnOn: true, expect: n.total }), /not available/);
+  await db.query('UPDATE tenant_pay SET autopay=true, consent_amount=$2 WHERE user_id=$1', [n.user_id, n.total]); st.calls.length = 0;
+  assert.equal(await live.runAutopay(J28), 0); assert.equal(await lapsed.runAutopay(J28), 0); assert.equal(created().length, 0);
+});

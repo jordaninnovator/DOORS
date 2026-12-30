@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),token=location.hash.slice(1);
 const F={name:['Your name or company','text','organization'],email:['Email','email','email'],password:['Password','password','current-password'],fresh:['Password (10 characters or more)','password','new-password']};
 const V={
  login:{sub:'Rent, repairs and profit for your rentals in one place.',f:['email','password'],go:'Sign in',links:[['signup','Create an account'],['forgot','Forgot your password?']]},
- signup:{sub:'Create your landlord account.',f:['name','email','fresh'],go:'Create account',links:[['login','I already have an account']]},
+ signup:{sub:'Create your account, then pick a plan. Free for 45 days.',f:['name','email','fresh'],go:'Create account',links:[['login','I already have an account']]},
  forgot:{sub:'We will email you a link to choose a new password.',f:['email'],go:'Send link',links:[['login','Back to sign in']]},
  reset:{sub:'Choose a new password.',f:['fresh'],go:'Save and sign in',links:[]},
 };
@@ -19,6 +19,6 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;say('');const
  try{await post('/api/'+v,{name:g('name'),email:g('email'),password:g('fresh')??g('password'),token,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});
   if(v==='forgot')return show('login','If that email has an account, a link is on its way.',true);
   location.replace('/')}catch(x){say(x.message);$('go').disabled=false}};
-if(location.pathname==='/reset')show('reset');else show('login');
+if(location.pathname==='/reset')show('reset');else show(location.pathname==='/login'&&token==='signup'?'signup':'login');
 if(location.pathname==='/verify')post('/api/verify',{token}).then(()=>show('login','Email confirmed. You can go back to Doors.',true),x=>say(x.message));
 if(location.pathname!=='/login'&&token)history.replaceState(null,'',location.pathname);

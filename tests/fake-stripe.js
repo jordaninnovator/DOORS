@@ -9,7 +9,7 @@ export async function fakeStripe() {
     const u = new URL(req.url, 'http://x'), b = parse(raw || u.search), at = req.headers['stripe-account'], idem = req.headers['idempotency-key'], [, , a, id, act] = u.pathname.split('/');
     f.calls.push({ m: req.method, path: u.pathname, b, at, version: req.headers['stripe-version'], idem });
     const send = (o, s = 200) => { res.writeHead(s, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
-    if (a === 'accounts') { if (id) return send(f.accounts[id]); const o = { id: 'acct_' + ++n, object: 'account', charges_enabled: false, capabilities: {} }; f.accounts[o.id] = o; return send(o); }
+    if (a === 'accounts') { if (id) return f.accounts[id] ? send(f.accounts[id]) : send({ error: { type: 'invalid_request_error', code: 'account_invalid', message: 'No access to that account.' } }, 403); if (f.refuse) return send({ error: { type: 'invalid_request_error', message: f.refuse } }, 400); const o = { id: 'acct_' + ++n, object: 'account', charges_enabled: false, capabilities: {} }; f.accounts[o.id] = o; return send(o); }
     if (a === 'account_links') return send({ url: 'https://connect.stripe.test/' + b.account });
     if (a === 'customers') return send({ id: 'cus_' + ++n });
     if (a === 'disputes') return send({ object: 'list', data: [{ status: f.disputes[b.charge] || 'needs_response' }] });

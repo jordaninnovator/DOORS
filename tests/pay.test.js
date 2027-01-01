@@ -177,3 +177,11 @@ test('autopay stays off with a live key until it is approved, and when the landl
   await db.query('UPDATE tenant_pay SET autopay=true, consent_amount=$2 WHERE user_id=$1', [n.user_id, n.total]); st.calls.length = 0;
   assert.equal(await live.runAutopay(J28), 0); assert.equal(await lapsed.runAutopay(J28), 0); assert.equal(created().length, 0);
 });
+test('connecting: shows the reason Stripe gives, can be retried, and replaces an account from test mode', async () => {
+  const email = `c${++seq}@example.com`, cookie = (await post('/api/signup', { email, name: 'L', password: 'correct horse' })).cookie, go = () => post('/api/stripe/connect', { state: 'OH' }, cookie);
+  st.refuse = 'Complete your platform profile.'; const no = await go(); assert.equal(no.status, 502); assert.equal(no.body.error, 'Stripe said: Complete your platform profile.'); assert.equal((await user(email)).stripe_account, null);
+  st.refuse = ''; assert.match((await go()).body.url, /connect\.stripe\.test/); const first = (await user(email)).stripe_account;
+  await go(); assert.equal((await user(email)).stripe_account, first);
+  await db.query("UPDATE users SET stripe_account='acct_old', stripe_ready=true WHERE email=$1", [email]);
+  assert.match((await go()).body.url, /connect\.stripe\.test/); const u = await user(email); assert.notEqual(u.stripe_account, 'acct_old'); assert.ok(u.stripe_account); assert.equal(u.stripe_ready, false);
+});

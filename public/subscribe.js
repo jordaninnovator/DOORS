@@ -9,7 +9,7 @@ function offer(){const t=!v.signedIn||v.trial,again=v.signedIn&&!v.trial,pick=st
  return `${test()}${again?'<h2 class="big">Welcome back to Doors</h2><p class="lead">Your account is paused and your records are safe. Pick a plan to pick up where you left off.</p>':`<h2 class="big">Try DOORS free for 45 days with no strings attached.</h2><p class="lead">Don't love it on day 44? Cancel it, and you won't be charged!</p>`}${err()}
  <div class="two">${card('month','Monthly','$9.99','a month','Pay as you go',term('$9.99 a month'))}${card('year','Yearly','$79','a year','Save $40 a year',term('$79 a year'))}</div>
  <ul class="gets"><li>Every tenant, lease and rent payment in one grid</li><li>Rent emails on the 28th, with a button to pay online</li><li>Loans, repairs, expenses and a yearly profit and loss</li><li>Tenants use Doors free</li></ul>
- <p class="small">Cancel any time on this page. We email you 7 days before your free trial ends.</p>`}
+ <p class="small">By starting, you agree to our <a href="/terms">Terms</a>, including automatic renewal. Cancel any time on this page. We email you 7 days before your free trial ends.</p>`}
 function mine(){const t=v.status==='trialing';
  if(v.free||!v.enabled)return `<h2 class="big">Your Doors account is free</h2><p class="lead">There is nothing to pay.</p><p><a class="btn go" href="/">Open Doors</a></p>`;
  return `${test()}<h2 class="big">${v.ends?'Your subscription is canceled':v.status==='past_due'?'Your last payment did not go through':t?'Your free trial is on':'You are subscribed'}</h2>

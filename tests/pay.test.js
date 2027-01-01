@@ -28,7 +28,7 @@ const tenant = x => ({ t: 'tenants', k: ['t1'], d: { name: 'Doe, Jo', phone: '',
 // A landlord who can take payments, and a tenant holding the link from their December rent email.
 async function world(state = 'OH', method = BANK) {
   const id = ++seq, email = `l${id}@example.com`, te = `t${id}@example.com`;
-  const cookie = (await fetch(url + '/api/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, name: 'L', password: 'correct horse', tz: 'America/New_York' }) })).headers.get('set-cookie')?.split(';')[0];
+  const cookie = (await fetch(url + '/api/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, name: 'L', password: 'correct horse', agree: true, tz: 'America/New_York' }) })).headers.get('set-cookie')?.split(';')[0];
   assert.ok(cookie, 'signed up');
   const save = x => post('/api/sync', { ops: [tenant({ email: te, ...x })] }, cookie);
   await save({}); await db.query('UPDATE users SET verified_at=now() WHERE email=$1', [email]);
@@ -163,7 +163,7 @@ test('deleting an account removes only that landlord, and not while a payment is
   assert.equal((await del(a, 'wrong password')).status, 400); assert.ok(await user(a.email));
   assert.match((await del(a, 'correct horse')).body.error, /still processing/); assert.ok(await user(a.email));
   await finish(a, 'succeeded');
-  assert.equal((await post('/api/delete-account', { password: 'correct horse' })).status, 401);
+  assert.equal((await post('/api/delete-account', { password: 'correct horse', agree: true })).status, 401);
   assert.equal((await del(a, 'correct horse')).status, 200); assert.equal(await user(a.email), undefined);
   for (const t of ['sessions', 'tenants', 'payments', 'rent_notices', 'tenant_pay', 'stripe_payments']) assert.equal((await db.query(`SELECT 1 FROM ${t} WHERE user_id=$1`, [id])).rows.length, 0, t);
   assert.equal((await fetch(url + '/api/state', { headers: { cookie: a.cookie } })).status, 401); assert.notEqual((await post(a.link + '/state')).status, 200);
@@ -178,7 +178,7 @@ test('autopay stays off with a live key until it is approved, and when the landl
   assert.equal(await live.runAutopay(J28), 0); assert.equal(await lapsed.runAutopay(J28), 0); assert.equal(created().length, 0);
 });
 test('connecting: shows the reason Stripe gives, can be retried, and replaces an account from test mode', async () => {
-  const email = `c${++seq}@example.com`, cookie = (await post('/api/signup', { email, name: 'L', password: 'correct horse' })).cookie, go = () => post('/api/stripe/connect', { state: 'OH' }, cookie);
+  const email = `c${++seq}@example.com`, cookie = (await post('/api/signup', { email, name: 'L', password: 'correct horse', agree: true })).cookie, go = () => post('/api/stripe/connect', { state: 'OH' }, cookie);
   st.refuse = 'Complete your platform profile.'; const no = await go(); assert.equal(no.status, 502); assert.equal(no.body.error, 'Stripe said: Complete your platform profile.'); assert.equal((await user(email)).stripe_account, null);
   st.refuse = ''; assert.match((await go()).body.url, /connect\.stripe\.test/); const first = (await user(email)).stripe_account;
   await go(); assert.equal((await user(email)).stripe_account, first);

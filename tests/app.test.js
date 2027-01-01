@@ -20,7 +20,7 @@ const call = async (path, body, cookie, headers = {}) => {
   const r = await fetch(url + path, body ? { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', cookie: cookie || '', ...headers } } : { headers: { cookie: cookie || '' } });
   return { status: r.status, cookie: r.headers.get('set-cookie')?.split(';')[0], raw: r.headers.get('set-cookie'), body: await r.json().catch(() => null) };
 };
-const signup = async email => (await call('/api/signup', { email, name: 'Test Homes', password: 'correct horse', tz: 'America/New_York' })).cookie;
+const signup = async email => (await call('/api/signup', { email, name: 'Test Homes', password: 'correct horse', agree: true, tz: 'America/New_York' })).cookie;
 const tenant = (id, x = {}) => ({ t: 'tenants', k: [id], d: { name: 'Doe, Jo', phone: '', email: 'jo@example.com', prop: '1 Elm', rent: 1250.5, start: '2026-06-01', term: 12, bg: true, call: false, signed: true, arch: false, ...x } });
 const state = async c => (await call('/api/state', null, c)).body;
 const verify = email => db.query('UPDATE users SET verified_at=now(), rent_emails=true WHERE email=$1', [email]);
@@ -30,14 +30,14 @@ test('nothing is readable or writable without signing in', async () => {
   assert.equal((await call('/api/sync', { ops: [] })).status, 401);
 });
 test('sign up, sign out, sign in, wrong password', async () => {
-  const s = await call('/api/signup', { email: 'A@Example.com', name: 'A', password: 'correct horse' });
+  const s = await call('/api/signup', { email: 'A@Example.com', name: 'A', password: 'correct horse', agree: true });
   assert.match(s.raw, /HttpOnly; SameSite=Lax/);
   assert.equal((await state(s.cookie)).user.email, 'a@example.com');
   await call('/api/logout', {}, s.cookie);
   assert.equal((await call('/api/state', null, s.cookie)).status, 401);
   assert.equal((await call('/api/login', { email: 'a@example.com', password: 'wrong wrong' })).status, 400);
-  assert.equal((await call('/api/login', { email: 'a@example.com', password: 'correct horse' })).status, 200);
-  assert.equal((await call('/api/signup', { email: 'short@example.com', name: 'A', password: 'short' })).status, 400);
+  assert.equal((await call('/api/login', { email: 'a@example.com', password: 'correct horse', agree: true })).status, 200);
+  assert.equal((await call('/api/signup', { email: 'short@example.com', name: 'A', password: 'short', agree: true })).status, 400);
   assert.ok(!JSON.stringify((await db.query('SELECT * FROM users')).rows).includes('correct horse'));
 });
 test('every kind of record saves and loads back the same', async () => {
@@ -145,4 +145,12 @@ test('the 28th is judged in the landlord\'s own time zone', () => {
 test('repeated sign-in guesses are slowed down', async () => {
   let last; for (let i = 0; i < 12; i++) last = await call('/api/login', { email: 'guess@example.com', password: 'nope nope nope' });
   assert.equal(last.status, 429);
+});
+test('terms: agreement is required, saved with its version, and asked again when missing', async () => {
+  assert.match((await call('/api/signup', { email: 'noterms@example.com', name: 'A', password: 'correct horse' })).body.error, /agree to the Terms/);
+  const c = await signup('terms@example.com'), row = async () => (await db.query("SELECT terms_version v, terms_at FROM users WHERE email='terms@example.com'")).rows[0];
+  assert.match((await row()).v, /^\d{4}-\d\d-\d\d$/); assert.ok((await row()).terms_at);
+  await db.query("UPDATE users SET terms_version=NULL WHERE email='terms@example.com'"); assert.equal((await call('/api/state', null, c)).body.user.agreed, false);
+  await call('/api/agree', {}, c); assert.equal((await call('/api/state', null, c)).body.user.agreed, true);
+  for (const p of ['/terms', '/privacy']) assert.equal((await call(p)).status, 200);
 });

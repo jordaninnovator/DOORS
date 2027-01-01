@@ -20,7 +20,7 @@ before(async () => {
 after(async () => { srv.closeAllConnections(); srv.close(); st.stop(); await db.close(); });
 beforeEach(() => { st.down = false; mail.outbox.length = 0; });
 const call = async (p, body, cookie = '') => { const r = await fetch(url + p, { redirect: 'manual', method: body ? 'POST' : 'GET', ...(body && { body: JSON.stringify(body) }), headers: { 'content-type': 'application/json', cookie } }), t = await r.text(); let j; try { j = JSON.parse(t); } catch {} return { status: r.status, to: r.headers.get('location'), cookie: r.headers.get('set-cookie')?.split(';')[0], body: j, text: t }; };
-const join = async (email = `b${++seq}@example.com`) => { const cookie = (await call('/api/signup', { email, name: 'L', password: 'correct horse' })).cookie; return { email, cookie, id: (await db.query('SELECT id FROM users WHERE email=$1', [email])).rows[0].id }; };
+const join = async (email = `b${++seq}@example.com`) => { const cookie = (await call('/api/signup', { email, name: 'L', password: 'correct horse', agree: true })).cookie; return { email, cookie, id: (await db.query('SELECT id FROM users WHERE email=$1', [email])).rows[0].id }; };
 const trial = async (plan = 'month') => { const u = await join(); assert.match((await call('/api/billing/start', { plan }, u.cookie)).body.url, /checkout/); u.sub = st.finish(); u.info = (await call('/api/billing?done=1', null, u.cookie)).body; return u; };
 const mails = to => mail.outbox.filter(m => m.to === to).map(m => m.subject), again = id => db.query('UPDATE billing SET checked_at=NULL WHERE user_id=$1', [id]);
 
@@ -71,10 +71,10 @@ test('one reminder before the first charge, none after canceling', async () => {
   assert.equal(mails(a.email).filter(s => s === 'Your free trial ends soon').length, 1); assert.ok(!mails(b.email).includes('Your free trial ends soon'));
 });
 test('deleting an account stops the subscription first, and fails safely when Stripe is down', async () => {
-  const u = await trial(); st.down = true; assert.equal((await call('/api/delete-account', { password: 'correct horse' }, u.cookie)).status, 502);
+  const u = await trial(); st.down = true; assert.equal((await call('/api/delete-account', { password: 'correct horse', agree: true }, u.cookie)).status, 502);
   assert.equal((await db.query('SELECT 1 FROM users WHERE id=$1', [u.id])).rows.length, 1); st.down = false;
-  assert.equal((await call('/api/delete-account', { password: 'correct horse' }, u.cookie)).status, 200); assert.equal(u.sub.status, 'canceled');
-  const g = await trial(); delete st.customers[g.sub.customer]; assert.equal((await call('/api/delete-account', { password: 'correct horse' }, g.cookie)).status, 200);
+  assert.equal((await call('/api/delete-account', { password: 'correct horse', agree: true }, u.cookie)).status, 200); assert.equal(u.sub.status, 'canceled');
+  const g = await trial(); delete st.customers[g.sub.customer]; assert.equal((await call('/api/delete-account', { password: 'correct horse', agree: true }, g.cookie)).status, 200);
 });
 test('Stripe being down never locks out a paying landlord', async () => {
   const u = await trial(); st.down = true; await again(u.id); await bill.run(); assert.equal((await call('/api/state', null, u.cookie)).status, 200);

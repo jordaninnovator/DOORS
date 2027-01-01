@@ -9,14 +9,14 @@ const V={
 };
 let v;
 function show(n,msg='',ok=false){v=n;const x=V[n],email=$('email')?.value||'';$('sub').textContent=x.sub;$('go').textContent=x.go;$('go').disabled=false;
- $('fields').innerHTML=x.f.map(k=>`<label for="${k}">${F[k][0]}</label><input id="${k}" type="${F[k][1]}" autocomplete="${F[k][2]}" required ${k==='fresh'?'minlength="10"':''}>`).join('');if($('email'))$('email').value=email;
+ $('fields').innerHTML=x.f.map(k=>`<label for="${k}">${F[k][0]}</label><input id="${k}" type="${F[k][1]}" autocomplete="${F[k][2]}" required ${k==='fresh'?'minlength="10"':''}>`).join('')+(n==='signup'?'<p class="agree"><input id="agree" type="checkbox" required><label for="agree">I agree to the <a href="/terms" target="_blank">Terms and Conditions</a> and <a href="/privacy" target="_blank">Privacy Policy</a>.</label></p>':'');if($('email'))$('email').value=email;
  $('links').innerHTML=x.links.map(l=>`<button class="link" data-v="${l[0]}">${l[1]}</button> `).join('');say(msg,ok)}
 const say=(m,ok)=>{$('msg').textContent=m;$('msg').className=ok?'ok':''};
 const down=()=>{throw new Error(['localhost','127.0.0.1'].includes(location.hostname)?'Doors is not running. In Terminal, run npm start, then try again.':'Cannot reach Doors. Check your internet connection and try again.')};
 async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).catch(down),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.')}
 $('links').onclick=e=>e.target.dataset.v&&show(e.target.dataset.v);
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;say('');const g=i=>$(i)?.value;
- try{await post('/api/'+v,{name:g('name'),email:g('email'),password:g('fresh')??g('password'),token,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});
+ try{await post('/api/'+v,{name:g('name'),email:g('email'),password:g('fresh')??g('password'),token,agree:$('agree')?.checked,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});
   if(v==='forgot')return show('login','If that email has an account, a link is on its way.',true);
   location.replace('/')}catch(x){say(x.message);$('go').disabled=false}};
 if(location.pathname==='/reset')show('reset');else show(location.pathname==='/login'&&token==='signup'?'signup':'login');
